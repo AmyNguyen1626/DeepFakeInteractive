@@ -1,0 +1,346 @@
+body {
+    background-color: #d5c7bc;
+    margin: 0;
+    font-family: Nunito;
+}
+
+.main-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+h1 {
+    font-size: 75px;
+    position: fixed;
+    z-index: -2;
+    color: #588c8e;
+    font-family: Nunito;
+    font-weight: 900;
+}
+
+.intro-images-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 1530vh;
+    position: relative;
+}
+
+.intro-image {
+    height: 100vh; 
+    object-fit: contain;
+    position: fixed;
+    top: 0;
+    transition: opacity 0.8s ease-in-out;
+    z-index: -1;
+    opacity: 0;
+}
+
+.side-navigation {
+    flex: 1;
+    position: sticky;
+    max-width: 500px;
+    top: 20px;
+    height: 100vh;
+    padding: 50px;
+}
+
+.nav-list {
+    list-style-type: none;
+}
+
+.nav-item,
+.text-content,
+.organization,
+.org-text-content,
+.ref-heading,
+.ref-list {
+    transition: opacity 0.3s ease;
+}
+
+.nav-item {
+    padding: 20px;
+}
+
+.nav-item a {
+    font-size: 20px;
+    text-decoration: none;
+    font-weight: bold;
+    color: #43787a;
+}
+
+.nav-item a:hover {
+    text-decoration: underline;
+    color: #225152;
+}
+
+.content-wrapper {
+    display: flex;
+    flex-direction: row;
+}
+
+.article-content {
+    flex: 2;
+    padding: 50px;
+    max-width: 600px;
+}
+
+.section-heading {
+    color:#575d7d;
+    font-size: 27px;
+    transition: opacity 0.2s ease;
+}
+
+.text-content {
+    color: #575d7d;
+    text-align: justify;
+    font-size: 17px;
+}
+
+#gender-chart,
+#victims-exp-chart,
+#distress-chart {
+    position: relative;
+    height: 30vh;
+}
+
+.caption {
+    position: absolute;
+    max-width: 300px;
+    text-align: justify;
+    top: 40%;
+    color: #828994;
+}
+
+.chart-image {
+    position: absolute;
+    top: 10px;
+    height: 90%;
+}
+
+#gender-chart > .caption,
+#distress-chart > .caption {
+    left: 0;
+}
+
+#victims-exp-chart > .caption {
+    right: 0;
+}
+
+#gender-chart > .chart-image,
+#distress-chart > .chart-image {
+    right: -50px;
+}
+
+#victims-exp-chart > .chart-image {
+    left: -50px;
+}
+
+.chart-figure,
+.timeline-item {
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.place-heading {
+    position: sticky;
+    top: 0;
+    background: #d5c7bc;
+    transition: opacity 0.4s ease, transform 0.4s ease; 
+    z-index: 1;
+    text-align: center;
+}
+
+.place-heading,
+.quiz-heading {
+    padding: 20px 0;
+    color: #3c7493;
+    font-size: 27px;
+}
+
+.timeline-item {
+    height: 50vh;
+    max-width: 500px;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.timeline-heading {
+    text-align: center;
+}
+
+.timeline-heading,
+.question,
+.organization a {
+    color: #3f7390;
+    font-size: 23px;
+}
+
+.timeline-content,
+.org-text-content {
+    text-align: justify;
+}
+
+.timeline-content,
+#criminal-code-link, 
+.scenario,
+.quiz-form,
+.org-text-content {
+    color: #2c627f;
+    font-size: 17px;
+}
+
+#hashtag-list {
+    list-style-type: none;
+    color: #587b8f;
+}
+
+#criminal-code-link,
+.organization a {
+    text-decoration: none;
+}
+
+#criminal-code-link:hover {
+    text-decoration: underline;
+    cursor: alias;
+}
+
+.quiz,
+.quiz-heading {
+    transition: opacity 0.5s ease;
+    max-width: 500px;
+    margin: auto;
+    text-align: justify;
+}
+
+.quiz {
+    padding-bottom: 30px;
+}
+
+.result {
+    color: #07557f;
+    font-size: 17px;
+}
+
+.radio-option,
+.check-button,
+.reset-button,
+.radio-label {
+    cursor: pointer;
+} 
+
+.radio-option {
+    accent-color: #666d93;
+}
+
+.radio-label {
+    display: block;
+}
+
+.check-button,
+.reset-button {
+    margin-right: 5px;
+    border-radius: 5px;
+    border-color:#07557f;
+    color: #07557f;
+    background-color: #dadada;
+    width: 80px;
+    height: 28px;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.check-button:hover,
+.reset-button:hover {
+    background-color: #c4c7d7;
+}
+
+.check-button:disabled {
+    background-color: #dbdbdb;
+    color: #a4a4a4;
+    border-color: #b9b9b9;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.organization a:hover {
+    cursor: alias;
+    text-decoration: underline;
+    color: #17445d;
+}
+
+.organization,
+.org-text-content {
+    max-width: 510px;
+    margin: auto;
+    padding: 10px 0;
+}
+
+#references {
+    max-width: 580px;
+    margin: auto;
+}
+
+.ref-heading {
+    font-size: 27px;
+    color: #6a6b6f;
+}
+
+.ref-list {
+    padding: 10px 0;
+    text-align: justify;
+    color: #5b5b5b;
+}
+
+.ref-list a {
+    color: #3a3a3a;
+    cursor: alias;
+}
+
+.in-text-cite {
+    text-decoration: none;
+    color: #757575;
+}
+
+.in-text-cite:hover {
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.scroll-to-top {
+    position: fixed;
+    bottom: 50px;
+    right: 50px;
+    z-index: 5;
+    border-radius: 50%;
+    font-size: 50px;
+    width: 60px;
+    height: 60px;
+    border-color:#1e7479;
+    color: #11686c;
+    background-color: #dadada;
+    opacity: 0;
+}
+
+.scroll-to-top:hover {
+    cursor: pointer;
+    background-color: #d0d1da;
+}
+
+footer {
+    color: #585858;
+    text-align: center;
+    padding: 20px;
+}
+
+footer a {
+    color: #585858;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+footer a:hover {
+    text-decoration: underline;
+}

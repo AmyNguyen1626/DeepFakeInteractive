@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf=8">
+        <title>MMCC2041-MP</title>
+        <link href="styles.css" rel="stylesheet"/>
+        <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap" rel="stylesheet">
+        <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+        <script>
+            $(document).ready(function() {
+                $(window)
+                .on('scroll', function() {
+                    const scrollTop = $(this).scrollTop();
+                    const viewportHeight = $(window).height();
+
+                    // Scrolling effect for the heading
+                    $('#header h1').css('opacity', Math.max(0, 1 - scrollTop / (viewportHeight * 0.5)));
+
+                    // Scrolling effect for the images
+                    if (scrollTop < (viewportHeight / 2)) {
+                        // Hide images until the header fades out
+                        $('.intro-image').css('opacity', 0);
+                    } else {
+                        // Get the current image
+                        const imageIndex = Math.floor((scrollTop - (viewportHeight * 0.5)) / viewportHeight);
+
+                        // Hide all images
+                        $('.intro-image').css('opacity', 0);
+                        // Show the current image
+                        $(`.intro-image:eq(${imageIndex})`).css('opacity', 1);
+                    }
+
+                    // Hide text content, section header, organization, side navigation, and references
+                    $('.text-content, .section-heading, .nav-item, .organization, .org-text-content, .ref-heading, .ref-list').css('opacity', 0);
+
+                    // Scrolling effect for text content, section header, organization, side navigation, and references
+                    $('.text-content, .section-heading, .nav-item, .organization, .org-text-content,.ref-heading, .ref-list').each(function() {
+                        const elementOffsetTop = $(this).offset().top; // Get the offset of the element
+                        const triggerPoint = elementOffsetTop - (viewportHeight * 0.8); // Calculate the trigger point 
+
+                        // Show if the scroll position has passed the trigger point
+                        if (scrollTop >= triggerPoint) {
+                            $(this).css('opacity', 1);
+                        }
+                    });
+
+                    // Scrolling effect for the charts 
+                    $('.chart-figure').each(function() {
+                        const figureOffsetTop = $(this).offset().top; // Get the offset of the chart
+                        const triggerPoint = figureOffsetTop - (viewportHeight * 0.6); // Calculate the trigger point
+
+                        // Show if the scroll position has passed the trigger point
+                        if (scrollTop >= triggerPoint) {
+                            $(this).css({
+                                'opacity': 1,
+                                'transform': 'translateY(0)'
+                            });
+                        } else {
+                            $(this).css({
+                                'opacity': 0,
+                                'transform': 'translateY(20px)'
+                            });
+                        }
+                    });
+
+                    // Handle place heading's visibility to last throughout its timeline
+                    $('.place-heading').each(function() {
+                        const headingOffsetTop = $(this).offset().top; // Get the offset the place heading
+                        const nextHeading = $(this).nextAll('.place-heading').first(); // Get the next heading
+                        let nextHeadingOffsetTop;
+
+                        if (nextHeading.length) {
+                            // Get the offset of the next heading
+                            nextHeadingOffsetTop = nextHeading.offset().top;
+                        } else {
+                            // If not set to the height of the document
+                            nextHeadingOffsetTop = $(document).height();
+                        }
+
+                        if (scrollTop >= headingOffsetTop - (viewportHeight * 0.6)) {
+                            if (scrollTop <= nextHeadingOffsetTop - (viewportHeight * 0.6)) {
+                                // Show if scroll position is past current heading and still before next heading
+                                $(this).css({
+                                'opacity': 1,
+                                'transform': 'translateY(0)'
+                                });
+                            } else {
+                                // Hide if scroll position is past next heading
+                                $(this).css({
+                                'opacity': 0,
+                                'transform': 'translateY(20px)'
+                                }); 
+                            }
+                        } else {
+                            // Hide if scroll position is before current heading
+                            $(this).css({
+                                'opacity': 0,
+                                'transform': 'translateY(20px)'
+                            });
+                        }
+                    });
+
+                    // Scrolling effect for the timeline items and place headings
+                    $('.timeline-item').each(function(index) {
+                        const itemOffsetTop = $(this).offset().top; // Get the offset of the item
+                        const triggerPoint = itemOffsetTop - (viewportHeight * 0.6); // Calculate the trigger point.
+
+                        // Show if the scrolling position has passed the trigger point
+                        if (scrollTop >= triggerPoint) {
+                            $(this).css({
+                                'opacity': 1,
+                                'transform': 'translateY(0)'
+                            });
+                        } else {
+                            $(this).css({
+                                'opacity': 0,
+                                'transform': 'translateY(20px)'
+                            });
+                        }
+                    });
+
+                    // Hide quiz heading and questions
+                    $('.quiz-heading, .quiz').css('opacity', 0);
+
+                    // Scrolling effect for quiz heading and questions
+                    $('.quiz-heading, .quiz').each(function() {
+                        const quizOffsetTop = $(this).offset().top; 
+                        const triggerPoint = quizOffsetTop - (viewportHeight * 0.7);
+
+                        // Show if the scroll position has passed the trigger point
+                        if (scrollTop >= triggerPoint) {
+                            $(this).css('opacity', 1);
+                        }
+                    });
+
+                    // Show scroll top button after scrolling 100px
+                    if ($(this).scrollTop() > 100) { 
+                        $('#scrollToTop').css('opacity', 1);
+                    } else {
+                        $('#scrollToTop').css('opacity', 0);
+                    }
+                    
+                });
+                
+                // Smooth scrolling for navigation links to sections
+                $('.nav-list a, footer a').on('click', function(event) {
+                    // Get the target section ID from the link href
+                    const targetSection = $(this).attr('href');
+                    
+                    // Animate scrolling to the target section in 1 second
+                    $('html, body').animate({
+                        scrollTop: $(targetSection).offset().top
+                    }, 1000); 
+                });
+
+                // Handle quiz submission
+                $('.quiz-form').on('submit', function(event) {
+                    event.preventDefault(); // Prevent the form from submitting
+
+                    // Get the ID of the current form and result section
+                    const formId = $(this).attr('id');
+                    const resultSectionId = formId.replace('quiz-form', 'result');
+
+                    // Get the selected option
+                    const selectedOption = $(this).find('input[type="radio"]:checked');
+                    const resultSection = $('#' + resultSectionId);
+
+                    // Check if an option was selected
+                    if (selectedOption.length === 0) {
+                        resultSection.html("<strong>Please select an answer.</strong>");
+                        return false;
+                    }
+
+                    // Determine the answer and provide feedback
+                    const answer = selectedOption.val();
+                    let correctAnswer, feedback, explanation;
+
+                    // Set correct answer, feedback, and explanation
+                    switch (formId) {
+                        case 'quiz-form-1':
+                            correctAnswer = "C";
+                            feedback = answer === correctAnswer
+                                ? "<strong>Correct!</strong>"
+                                : "<strong>Incorrect! The correct answer is C!</strong>";
+                            explanation = "Sharing non-consensual deepfake content can harm individuals, even if the content is fake. Reporting helps curb the spread and raises awareness against unethical uses of deepfakes <a href='#ref-6' class='in-text-cite'>(<cite>Ciltron, 2018</cite>)</a>."
+                            break;
+                        case 'quiz-form-2':
+                            correctAnswer = "B";
+                            feedback = answer === correctAnswer
+                                ? "<strong>Correct!</strong>"
+                                : "<strong>Incorrect! The correct answer is B!</strong>";
+                            explanation = "Blackmail involving deepfakes is a criminal act. Reporting helps protect your rights and may prevent the individual from targeting others <a href='#ref-7' class='in-text-cite'>(<cite>de Rancourt-Raymond & Smaili, 2022</cite>)</a>."
+                            break;
+                        case 'quiz-form-3':
+                            correctAnswer = "B";
+                            feedback = answer === correctAnswer
+                                ? "<strong>Correct!</strong>"
+                                : "<strong>Incorrect! The correct answer is B!</strong>";
+                            explanation = "Non-consensual deepfake content is illegal and harmful <a href='#ref-5' class='in-text-cite'>(<cite>Citron & Chesney, 2019</cite>)</a>."
+                            break;
+                        case 'quiz-form-4':
+                            correctAnswer = "A";
+                            feedback = answer === correctAnswer
+                                ? "<strong>Correct!</strong>"
+                                : "<strong>Incorrect! The correct answer is A!</strong>";
+                            explanation = "Deepfake audio scams are on the rise, so it’s best to verify through direct contact with your bank to avoid falling victim to a scam <a href='#ref-1' class='in-text-cite'>(<cite>Almutairi & Elgibreen, 2020</cite>)</a>."
+                            break;
+                        case 'quiz-form-5':
+                            correctAnswer = "B";
+                            feedback = answer === correctAnswer
+                                ? "<strong>Correct!</strong>"
+                                : "<strong>Incorrect! The correct answer is B!</strong>";
+                            explanation = "Deepfake apps pose ethical risks, especially if misused for malicious purposes. Awareness and reporting can help prevent misuse and raise awareness of potential harm <a href='#ref-7' class='in-text-cite'>(<cite>de Rancourt-Raymond & Smaili, 2022</cite>)</a>."
+                            break;
+                    }
+
+                    // Display the feedback and explanation for the quiz
+                    resultSection.html(feedback + "<br>" + explanation);
+
+                    // Disable the radio buttons and submit button after submission
+                    $(this).find('.radio-option').attr('disabled', true);
+                    $(this).find('.check-button').attr('disabled', true);
+
+                    // Show the reset button
+                    $(this).find('.reset-button').show();
+
+                    return false; // Prevent the form from submitting
+                });
+
+                // Hide all reset buttons
+                $('.reset-button').hide();
+
+                // Handle reset button
+                $('.reset-button').on('click', function() {
+                    const form = $(this).closest('form'); // Get the closest form element
+                    const resultSection = form.next('.result'); // Get the corresponding result section
+
+                    // Enable the radio buttons and submit button
+                    form.find('.check-button').prop('disabled', false);
+                    form.find('.radio-option').prop('disabled', false);
+
+                    // Deselect any selected radio button
+                    form.find('.radio-option:checked').prop('checked', false); 
+                    resultSection.empty(); // Clear the result section
+                    
+                    // Hide the reset button 
+                    $(this).hide();
+                });
+
+                // Smooth scrolling for in-text citation
+                $('.in-text-cite').on('click', function(event) {
+                    event.preventDefault(); // Prevent default event
+                    // Get the target section ID from the link href
+                    const targetSection = $(this).attr('href');
+
+                    // Animate scrolling to the target section in 1 second
+                    $('html, body').animate({
+                        scrollTop: $(targetSection).offset().top
+                    }, 1000, function() {
+                        // After scrolling to the target, highlight the target section
+                        $(targetSection).css('background-color', '#B8C6BF'); 
+
+                        // Remove the highlight after 3 seconds
+                        setTimeout(function() {
+                            $(targetSection).css('background-color', ''); 
+                        }, 3000); 
+                    });
+                });
+
+                // Scrolling top effect for the scroll top button in 1 seconds
+                $('#scrollToTop').click(function() {
+                    $('html, body').animate({ scrollTop: 0 }, 1000); 
+                });
+                            
+            });
+        </script>
+    </head>
+
+    <body>
+        <header id="header" class="main-header">
+            <h1>Deepfake Exploitation</h1>
+        </header>
+
+        <figure class="intro-images-container">
+            <img class="intro-image" src="images/nth_room_1.png" alt="Nth Room Image 1" />
+            <img class="intro-image" src="images/nth_room_2.png" alt="Nth Room Image 2" />
+            <img class="intro-image" src="images/nth_room_3.png" alt="Nth Room Image 3" />
+            <img class="intro-image" src="images/nth_room_4.png" alt="Nth Room Image 4" />
+            <img class="intro-image" src="images/nth_room_5.png" alt="Nth Room Image 5" />
+            <img class="intro-image" src="images/nth_room_6.png" alt="Nth Room Image 6" />
+            <img class="intro-image" src="images/nth_room_7.png" alt="Nth Room Image 7" />
+            <img class="intro-image" src="images/nth_room_8.png" alt="Nth Room Image 8" />
+            <img class="intro-image" src="images/nth_room_9.png" alt="Nth Room Image 9" />
+            <img class="intro-image" src="images/nth_room_10.png" alt="Nth Room Image 10" />
+            <img class="intro-image" src="images/nth_room_11.png" alt="Nth Room Image 11" />
+            <img class="intro-image" src="images/nth_room_12.png" alt="Nth Room Image 12" />
+            <img class="intro-image" src="images/nth_room_13.png" alt="Nth Room Image 13" />
+            <img class="intro-image" src="images/nth_room_14.png" alt="Nth Room Image 14" />
+            <img class="intro-image" src="images/nth_room_15.png" alt="Nth Room Image 15" />
+        </figure> 
+
+        <main class="content-wrapper">
+            <nav class="side-navigation">
+                <ul class="nav-list">
+                    <li class="nav-item"><a href="#nth-room-case">Nth Room Case</a></li>
+                    <li class="nav-item"><a href="#deepfake-technology">Deepfake Technology</a></li>
+                    <li class="nav-item"><a href="#regulatory-evolution">Regulatory Evolution</a></li>
+                    <li class="nav-item"><a href="#recognizing-signs">Recognizing Deepfake Signs</a></li>
+                    <li class="nav-item"><a href="#support-and-resources">Support and Resources</a></li>
+                    <li class="nav-item"><a href="#conclusion">Conclusion</a></li>
+                </ul>
+            </nav>
+
+            <article class="article-content">
+                <section id="nth-room-case" class="article-section">
+                    <h2 class="section-heading">Nth Room Case</h2>
+                    <p class="text-content">
+                        The images above presented serve as an example for one of many chatrooms involved in the Nth room case, a recent cyber exploitation scandal in South Korea. This case was first discovered on August 2024 involving many deepfake chatrooms on Telegram, with the largest one including over 227,000 participants. The victims of this extensive network are mainly female students, the youngest one is reported to be an elementary schooler. 
+                    </p>
+                    <p class="text-content">
+                        In order to gain access to these chatrooms, individuals must be invited by someone who is already inside of that chatroom, and then they have to provide at least ten photographs of a female acquaintance that they know personally, which could be siblings, friends, or colleagues. These images are typically sourced from the victim’s social media profiles such as Facebook and Instagram. The reason behind the requirement for multiple images is to allow perpetrators to create more realistic deepfake videos and images by capturing various facial angles. In addition to photographs, participants must provide personal details of the person that they want to make the deepfakes including the victim’s name, date of birth, occupation, name of school, phone number, and even home address  <a href="#ref-16" class="in-text-cite">(<cite>[Rotten Mango], 2024</cite>)</a>. 
+                    </p>
+                    <p class="text-content">
+                        The requirement to get access to these chatrooms is one of the reasons for such a young age range of the victims in this case. Since the chatroom participants must send the victim’s personal information, the best option for them is to target someone they actually know personally. Disturbingly, perpetrators maintain detailed lists of victims, in some cases, the participants may be denied joining the chatroom as the information of the victims they target is already provided by someone else in the chatrooms.
+                    </p>
+                    <p class="text-content">
+                        An undercover journalist revealed that some of the chatrooms are operated by bots. When the participants first join the chatroom, they will get an automated message. For instance, one bot introduced itself as “Magic Photobook”, offering one free deepfake picture as a welcome gift. After that, participants pay one “diamond” for a picture. The “diamond” can be purchased with 5,000 South Korean won equivalent to about 5.44 Australian Dollars for each of ten “diamonds”. The journalist created a set of ten fictional pictures of a woman using AI and sent them to the group chat. Within five seconds after the images were uploaded, the bot sent a new picture of that fictional woman being naked. It is also stated that participants can change and adjust the body parts they desire.
+                    </p>
+                    <p class="text-content">
+                        After the Nth chatroom case became acknowledged by the public, it revealed how vulnerable personal information and images could be misused, often by those within the victim’s own social circles. Friends or acquaintances, who most people would expect to be trustworthy, turn out to be channels for exploitation by sharing private images and requesting for manipulated, exploitative using deepfake technology.
+                    </p>
+                </section>
+                <section id="deepfake-technology" class="article-section">
+                    <h2 class="section-heading">Deepfake Technology</h2>
+                    <p class="text-content">
+                        When content that already exists is synthesised, edited, and manipulated to create a video or audio file that appears to be a real one using artificial intelligence (AI) methods, this is referred to as “deepfake” <a href="#ref-4" class="in-text-cite">(<cite>Busacca & Monaca, 2023</cite>)</a>.
+                    </p>
+                    <p class="text-content">
+                        To truly understand the implications of deepfake technology, it’s essential to explore its origins. In 2014, the concept called generative adversarial nets (GANs) was first introduced by Goodfellow and his team. GANs work by pitting two neural networks against each other: one creates or generates images, while the other tries to discern if those images are real or artificially generated. The competition between these two networks allows the AI to produce increasingly realistic images and videos, forming the foundation for deepfake technology <a href="#ref-9" class="in-text-cite">(<cite>Goodfellow et al., 2014</cite>)</a>. However, the term “deepfake” did not become popular until 2017, when an anonymous Reddit user began posting manipulated videos that used deep learning techniques to swap faces onto videos. This started wide spreading across the Internet. 
+                    </p>
+                    <p class="text-content">
+                        Initially applied in fields like entertainment and media, deepfakes have since sparked significant debate regarding their potential for misuse. The technology allows for hyper-realistic video and audio manipulations, making it easy to create content that can mislead viewers into believing fabricated events, statements, or appearances are real <a href="#ref-14" class="in-text-cite">(<cite>Pawelec, 2022</cite>)</a>. This capability has serious consequences, especially in situations where it could be used for cyber exploitation and disinformation.
+                    </p>
+                    <p class="text-content">
+                        For more details on cyber exploitation, it is referred to the non-consensual sharing of sexually explicit content that has been digitally produced and modified, often using advanced AI tools, without the individual’s permission. This form of abuse is profoundly harmful and distressing as it violates personal privacy, and autonomy, and can lead to significant emotional and reputational damage <a href="#ref-12" class="in-text-cite">(<cite>Meena et al., 2021</cite>)</a>. 
+                    </p>
+                    <figure id="gender-chart" class="chart-figure">
+                        <figcaption class="caption">
+                            According to a study by the Cyber Civil Rights Initiative, 90% percent of the targets of cyber exploitation are females <a href="#ref-12" class="in-text-cite">(<cite>Meena et al., 2021</cite>)</a>. 
+                        </figcaption>
+                        <img class="chart-image" src="images/chart_gender.png" alt="Gender Chart"/>
+                    </figure>
+                    <figure id="victims-exp-chart" class="chart-figure">
+                        <figcaption class="caption">
+                            The same study found that 93 percent of all victims experienced severe emotional distress <a href="#ref-12" class="in-text-cite">(<cite>Meena et al., 2021</cite>)</a>.
+                        </figcaption>
+                        <img class="chart-image" src="images/chart_victims_exp.png" alt="Victims Experience Chart"/>
+                    </figure>
+                    <figure id="distress-chart" class="chart-figure">
+                        <figcaption class="caption">
+                            Out of those 93 percent of victims, 51 percent having suicidal thoughts and 49 percent reporting online harassment from those who exploited their material <a href="#ref-12" class="in-text-cite">(<cite>Meena et al., 2021</cite>)</a>.
+                        </figcaption>
+                        <img class="chart-image" src="images/chart_distress.png" alt="Distress Chart"/>
+                    </figure>
+                    <p class="text-content">
+                        As illustrated by the Nth chatroom case above, the alarming rise of deepfake technology, particularly in the context of cyber exploitation through the non-consensual sharing of explicit content, underscores the urgent need for effective legal protections. Together with the studies from the Cyber Civil Rights Initiative, which reveal the devastating impact of these practices, ranging from severe emotional distress to significant reputational harm, this circumstance demonstrates the vulnerabilities people encounter in our progressively digital society. In the following section, we will examine how legal frameworks are adapting to address the risks posed by deepfake technology and its potential for exploitation.
+                    </p>
+                </section>
+
+                <section id="regulatory-evolution" class="article-section">
+                    <h2 class="section-heading">Regulatory Evolution</h2>
+                    <h2 class="place-heading">In South Korea</h2>
+                    <section id="k-Aug" class="timeline-item">
+                        <h3 class="timeline-heading">August 2024</h3>
+                        <p class="timeline-content">Following the chaos erupting in South Korean society after the publication of the Nth chatroom case <a href="#ref-11" class="in-text-cite">(<cite>Kenny, 2024</cite>)</a>, accounts on X (formerly Twitter) began sharing information about the case in different languages and calling for a global trending hashtag campaign.</p>
+                    </section>
+                    <section id="k-Sep-1" class="timeline-item">
+                        <h3 class="timeline-heading">September 1, 2024</h3>
+                        <p class="timeline-content">From 4:00 PM to 8:00 PM KST equivalent to 5:00 PM to 9:00 PM AEST, X users worldwide pushed for the hashtags to trend in both Korean and English.</p>
+                        <ul id="hashtag-list">
+                            <li class="hashtag">#학교_내_디지털성범죄</li>
+                            <li class="hashtag">#딥페이크_가해자_전원_신상공개</li>
+                            <li class="hashtag">#교육부는_성범죄자를_퇴학시켜라</li>
+                            <li class="hashtag">#딥페이크_엄벌하라</li>
+                            <li class="hashtag">#Digital_ Sex_Crimes_in_Schools </li>
+                            <li class="hashtag">#Expose_the_Deepfake_Perpetrators</li>
+                            <li class="hashtag">#South_Korea_expel _criminals</li>
+                            <li class="hashtag">#Protect_WomenAndGirls</li>
+                        </ul>
+                        <p class="timeline-content">These hashtags successfully gained a huge impact, resulting in hundreds of thousands of tweets and amplifying the call for accountability and stronger protections against such violations.</p>
+                    </section>
+                    <section id="k-Sep-26" class="timeline-item">
+                        <h3 class="timeline-heading">September 26, 2024</h3>
+                        <p class="timeline-content">In response to this social upheaval, on September 26th, 2024, lawmakers in the National Assembly passed legislation banning the possession and viewing of sexually explicit deepfake images and videos. This bill imposes penalties of up to three years in prison or fines of up to 30 million won, equivalent to 32,800 AUD for individuals who create or consume deepfake sexual content. Additionally, lawmakers strengthened penalties for using sexual materials to coerce minors. This bill is now awaiting the signature of President Yoon Suk Yeol. Additionally, once the new bill is signed into law, even if the deepfake creator has no intention of distributing the images or videos, they may be penalized from five to seven years for creating deepfake pornography <a href="#ref-8" class="in-text-cite">(<cite>Emmet, 2024; </cite></a><a href="#ref-13" class="in-text-cite"><cite>Outlook Web Desk, 2024; </cite></a><a href="#ref-15" class="in-text-cite"><cite>Terrence, 2024</cite>)</a>.</p>
+                    </section>
+
+                    <h2 class="place-heading">In Australia</h2>
+                    <section id="a-jun-5" class="timeline-item">
+                        <h3 class="timeline-heading">June 5, 2024</h3>
+                        <p class="timeline-content">In Australia, the introduction of the Criminal Code Amendment (Deepfake Sexual Material) Bill 2024 on June 5th, 2024, established new criminal offences and prohibited the dissemination of non-consensual deepfake sexually explicit material. In addition to strengthening current offences under the Commonwealth Criminal Code, the Bill aims to punish anyone who uses technologies to generate and modify sexually explicit content with the intention of spreading it online without consent <a href="#ref-2" class="in-text-cite">(<cite>Australian Government, Attorney-General’s Department, 2024</cite>)</a>.</p>
+                    </section>
+                    <section id="a-aug-19" class="timeline-item">
+                        <h3 class="timeline-heading">August 19, 2024</h3>
+                        <p class="timeline-content">The Criminal Code Amendment (Deepfake Sexual Material) Bill 2024 was debated in the Senate.</p>
+                    </section>
+                    <section id="a-aug-21" class="timeline-item">
+                        <h3 class="timeline-heading">August 21, 2024</h3>
+                        <p class="timeline-content">On August 21st, 2024, the Criminal Code Amendment (Deepfake Sexual Material) Bill 2024 passed the upper house. Following this, the bill establishes serious criminal penalties for the sharing of non-consensual deepfake sexually explicit material. If the individual also created the deepfake that is shared without consent, an aggravated offense applies, resulting in a higher penalty of seven years imprisonment <a href="#ref-3" class="in-text-cite">(<cite>Australian Government, Attorney-General’s Department, 2024</cite>)</a>.</p>
+                        <p class="timeline-content">The details of the Criminal Code Amendment (Deepfake Sexual Material) can be found <a href="https://www.aph.gov.au/Parliamentary_Business/Bills_Legislation/bd/bd2324a/24bd081" target="_blank" rel="noopener noreferrer" id="criminal-code-link"><strong>here</strong></a>.</p>
+                    </section>
+                    <h2 class="place-heading"></h2>
+                </section>
+
+                <section id="recognizing-signs" class="article-section">
+                    <h2 class="section-heading">Recognizing Deepfake Signs</h2>
+                    <p class="text-content">Even though laws regarding deepfake technology have been passed, it is still important to recognize the early signs of cyber exploitation. Early intervention can help prevent the escalation of abuse, which often leads to severe emotional distress and reputational damage for victims. Also, understanding these signs fosters a culture of vigilance, encouraging individuals to report suspicious behaviour and seek help, thereby enhancing community support systems. Furthermore, increased awareness can inform the development of more effective educational programs, empowering individuals to navigate the digital landscape safely.</p>
+                    <h3 class="quiz-heading">Quiz: Identifying Suspicious Behaviours</h3>
+                    <article class="quiz">
+                        <h3 class="question">Question 1</h3>
+                        <p class="scenario">Scenario: You come across a s*x video featuring a celebrity on a social media platform. You suspect it might be a deepfake. What should you do?</p>
+                        <form id="quiz-form-1" class="quiz-form" onsubmit="return checkAnswer(event)">
+                            <label class="radio-label">
+                                <input type="radio" name="option1" value="A" class="radio-option">
+                                A. Share the video to raise awareness.
+                            </label><br>
+                            <label class="radio-label">
+                                <input type="radio" name="option1" value="B" class="radio-option">
+                                B. Ignore the video, assuming it’s fake.
+                            </label><br>
+                            <label class="radio-label">
+                                <input type="radio" name="option1" value="C" class="radio-option">
+                                C. Report the content to the platform and encourage others not to spread it.
+                            </label><br>
+                            <input type="submit" value="Check" class="check-button">
+                            <input type="button" value="Reset" class="reset-button">
+                        </form>
+                        <p id="result-1" class="result"></p>
+                    </article>
+                    <article class="quiz">
+                        <h3 class="question">Question 2</h3>
+                        <p class="scenario">Scenario: Someone threatens to create a deepfake of you and share it online unless you pay them. What should you do?</p>
+                        <form id="quiz-form-2" class="quiz-form" onsubmit="return checkAnswer(event)">
+                            <label class="radio-label">
+                                <input type="radio" name="option2" value="A" class="radio-option">
+                                A. Negotiate to avoid having it shared.
+                            </label><br>
+                            <label class="radio-label">
+                                <input type="radio" name="option2" value="B" class="radio-option">
+                                B. Block the individual and report them to authorities.
+                            </label><br>
+                            <label class="radio-label">
+                                <input type="radio" name="option2" value="C" class="radio-option">
+                                C. Ignore the threat, hoping they don’t follow through.
+                            </label><br>
+                            <input type="submit" value="Check" class="check-button">
+                            <input type="button" value="Reset" class="reset-button">
+                        </form>
+                        <p id="result-2" class="result"></p>
+                    </article>
+                    <article class="quiz">
+                        <h3 class="question">Question 3</h3>
+                        <p class="scenario">Scenario: A friend suggests using a deepfake app to create an explicit video featuring your classmate as a joke. What should you do?</p>
+                        <form id="quiz-form-3" class="quiz-form" onsubmit="return checkAnswer(event)">
+                            <label class="radio-label">
+                                <input type="radio" name="option3" value="A" class="radio-option">
+                                A. Go along with it since it’s just a joke.
+                            </label><br>
+                            <label class="radio-label">
+                                <input type="radio" name="option3" value="B" class="radio-option">
+                                B. Explain that creating such content without consent can have serious legal consequences.
+                            </label><br>
+                            <label class="radio-label">
+                                <input type="radio" name="option3" value="C" class="radio-option">
+                                C. Ignore your friend’s suggestion.
+                            </label><br>
+                            <input type="submit" value="Check" class="check-button">
+                            <input type="button" value="Reset" class="reset-button">
+                        </form>
+                        <p id="result-3" class="result"></p>
+                    </article>
+                    <article class="quiz">
+                        <h3 class="question">Question 4</h3>
+                        <p class="scenario">Scenario: You receive a voicemail from your bank claiming there’s a problem with your account. The voice sounds familiar, but some words sound synthesized, and they ask you to verify personal information. What should you do?</p>
+                        <form id="quiz-form-4" class="quiz-form" onsubmit="return checkAnswer(event)">
+                            <label class="radio-label">
+                                <input type="radio" name="option4" value="A" class="radio-option">
+                                A. Call your bank directly to verify.
+                            </label><br>
+                            <label class="radio-label">
+                                <input type="radio" name="option4" value="B" class="radio-option">
+                                B. Provide the information to resolve the issue.
+                            </label><br>
+                            <label class="radio-label">
+                                <input type="radio" name="option4" value="C" class="radio-option">
+                                C. Ignore the message.
+                            </label><br>
+                            <input type="submit" value="Check" class="check-button">
+                            <input type="button" value="Reset" class="reset-button">
+                        </form>
+                        <p id="result-4" class="result"></p>
+                    </article>
+                    <article class="quiz">
+                        <h3 class="question">Question 5</h3>
+                        <p class="scenario">Scenario: You come across a post discussing a new app that allows anyone to create deepfake videos for fun. Many comments praise the app, but some express concerns about misuse. What should you do?</p>
+                        <form id="quiz-form-5" class="quiz-form" onsubmit="return checkAnswer(event)">
+                            <label class="radio-label">
+                                <input type="radio" name="option5" value="A" class="radio-option">
+                                A. Download the app to try it out.
+                            </label><br>
+                            <label class="radio-label">
+                                <input type="radio" name="option5" value="B" class="radio-option">
+                                B. Consider the ethical implications and report any concerning uses of the app.
+                            </label><br>
+                            <label class="radio-label">
+                                <input type="radio" name="option5" value="C" class="radio-option">
+                                C. Ignore it; technological advances like this are inevitable.
+                            </label><br>
+                            <input type="submit" value="Check" class="check-button">
+                            <input type="button" value="Reset" class="reset-button">
+                        </form>
+                        <p id="result-5" class="result"></p>
+                    </article>
+                </section>
+
+                <section id="support-and-resources" class="article-section">
+                    <h2 class="section-heading">Support and Resources</h2>
+                    <p class="text-content">As deepfake technology becomes more sophisticated, its misuse has led to growing concerns worldwide. For Australians impacted by digital manipulation and other harmful online content, understanding the available resources is crucial. In this section, some organizations dedicated to providing support, reporting avenues, and resources for those navigating the challenges posed by deepfake technology and online abuse will be introduced.</p>
+                    <h3 class="organization">
+                        <a href="https://www.esafety.gov.au" target="_blank" rel="noopener noreferrer">eSafety Commissioner</a>
+                    </h3>
+                    <p class="org-text-content">The eSafety Commissioner is Australia’s central agency for online safety, offering tools and resources to report abusive content, including image-based abuse, and harassment. They also provide support on issues around privacy, digital footprints, and protecting one’s online identity.</p>
+                    <h3 class="organization">
+                        <a href="https://www.cyber.gov.au" target="_blank" rel="noopener noreferrer">Australian Cyber Security Centre (ACSC)</a>
+                    </h3>
+                    <p class="org-text-content">The ACSC focuses on protecting Australians from cyber threats, offering resources on cybersecurity best practices and incident response. They provide guidance on managing digital risks, recognizing potential security threats like deepfakes, and reporting cyber incidents that compromise safety or privacy.</p>
+                    <h3 class="organization">
+                        <a href="https://www.oaic.gov.au" target="_blank" rel="noopener noreferrer">Office of the Australian Information Commissioner (OAIC)</a>
+                    </h3>
+                    <p class="org-text-content">The OAIC oversees data privacy and offers guidance on managing privacy breaches or misuse of personal data, including cases involving digital impersonation. They work to uphold Australians’ personal information rights, which is crucial when dealing with the exploitation of deepfake technology.</p>
+                    <h3 class="organization">
+                        <a href="https://www.afp.gov.au" target="_blank" rel="noopener noreferrer">Australian Federal Police (AFP)</a>
+                    </h3>
+                    <p class="org-text-content">For cases of online exploitation or significant digital harm, the AFP’s cybercrime unit handles investigations and collaborates with international law enforcement to combat cross-border digital crimes, such as the distribution of illegal deepfake material.</p>
+                    <h3 class="organization">
+                        <a href="https://humanrights.gov.au/" target="_blank" rel="noopener noreferrer">Australian Human Rights Commission (AHRC)</a>
+                    </h3>
+                    <p class="org-text-content">The AHRC addresses digital abuse under human rights frameworks and is an excellent resource for understanding your rights regarding online harm. They offer information on discrimination, cyber harassment, and can guide you in taking legal steps if needed.</p>
+                    <h3 class="organization">
+                        <a href="https://www.lifeline.org.au/" target="_blank" rel="noopener noreferrer">Lifeline Australia</a>
+                    </h3>
+                    <p class="org-text-content">Experiencing harassment or digital abuse can be traumatic. Lifeline offers free, 24/7 support for anyone feeling overwhelmed or in crisis. They can connect people with mental health resources and immediate help.</p>
+                </section>
+
+                <section id="conclusion" class="article-section">
+                    <h2 class="section-heading">Conclusion</h2>
+                    <p class="text-content">Deepfake technology has introduced significant risks alongside its capabilities, leading to privacy concerns, emotional distress, and exploitation. Individuals impacted by digital manipulation must face serious challenges. Recognizing the signs of deepfakes, understanding the legal protections in place, and knowing where to seek help are essential steps in mitigating the potential drawbacks of this technology. Through making use of available resources, reporting abuses, and staying mindful, we can work toward a more secure and ethical digital environment.</p>
+                </section>
+            </article>
+        </main>
+
+        <button id="scrollToTop" class="scroll-to-top">^</button>
+
+        <section id="references">
+            <h2 class="ref-heading">References</h2>
+            <ol>
+                <li id="ref-1" class="ref-list">
+                    <cite>Almutairi, Z., & Elgibreen, H. (2022). A review of modern audio deepfake detection methods: challenges and future directions. Algorithms, 15 (5), 155. <a href="https://www.mdpi.com/1999-4893/15/5/155" target="_blank" rel="noopener noreferrer">https://www.mdpi.com/1999-4893/15/5/155</a></cite>
+                </li>
+                <li id="ref-2" class="ref-list">
+                    <cite>Australian Government, Attorney-General’s Department. (2024, June 5). New criminal laws combat sexually explicit deepfakes. Australian Government. <a href="https://ministers.ag.gov.au/media-centre/new-criminal-laws-combat-sexually-explicit-deepfakes-05-06-2024" target="_blank" rel="noopener noreferrer">https://ministers.ag.gov.au/media-centre/new-criminal-laws-combat-sexually-explicit-deepfakes-05-06-2024</a></cite>
+                </li>
+                <li id="ref-3" class="ref-list">
+                    <cite>Australian Government, Attorney-General’s Department. (2024, August 21). New criminal laws combat sexually explicit deepfakes. Australian Government. <a href="https://ministers.ag.gov.au/media-centre/new-criminal-laws-combat-sexually-explicit-deepfakes-21-08-2024" target="_blank" rel="noopener noreferrer">https://ministers.ag.gov.au/media-centre/new-criminal-laws-combat-sexually-explicit-deepfakes-21-08-2024</a></cite>
+                </li>
+                <li id="ref-4" class="ref-list">
+                    <cite>Busacca, A., & Monaca, M. A. (2023). Deepfake: Creation, purpose, risks. Innovations and Economic and Social Changes due to Artificial Intelligence: The State of the Art, (pp. 55-68). Cham: Springer Nature Switzerland. <a href="https://doi.org/10.1007/978-3-031-33461-0_6 " target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/978-3-031-33461-0_6</a></cite>
+                </li>
+                <li id="ref-5" class="ref-list">
+                    <cite>Chesney, B., & Citron, D. (2019). Deep fakes: A looming challenge for privacy, democracy, and national security. Calif. L. Rev., 107, 1753. <a href="https://heinonline.org/HOL/LandingPage?handle=hein.journals/calr107&div=51&id=&page=" target="_blank" rel="noopener noreferrer">https://heinonline.org/HOL/LandingPage?handle=hein.journals/calr107&div=51&id=&page=</a></cite>
+                </li>
+                <li id="ref-6" class="ref-list">
+                    <cite>Citron, D. K. (2018). Sexual privacy. Yale LJ, 128, 1870 (pp.1920-1928). <a href="https://heinonline.org/hol-cgi-bin/get_pdf.cgi?handle=hein.journals/ylr128&section=41&casa_token=-tuNvmOiBNoAAAAA:R5ZHEJECcNXchCPmdENdwC-1e3_ipKfnEHOyhjADzVjqS13jWejTXVMRR5f8MNq2PHHWof4" target="_blank" rel="noopener noreferrer">https://heinonline.org/hol-cgi-bin/get_pdf.cgi?handle=hein.journals/ylr128&section=41&casa_token=-tuNvmOiBNoAAAAA:R5ZHEJECcNXchCPmdENdwC-1e3_ipKfnEHOyhjADzVjqS13jWejTXVMRR5f8MNq2PHHWof4</a></cite>
+                </li>
+                <li id="ref-7" class="ref-list">
+                    <cite>de Rancourt-Raymond, A., & Smaili, N. (2023). The unethical use of deepfakes. Journal of Financial Crime, 30(4), 1066-1077. <a href="https://doi.org/10.1108/jfc-04-2022-0090" target="_blank" rel="noopener noreferrer">https://doi.org/10.1108/jfc-04-2022-0090</a></cite>
+                </li>
+                <li id="ref-8" class="ref-list">
+                    <cite>Emmet Lyons (2024, September 27). South Korea set to criminalize possessing or watching sexually explicit deepfake videos. CBS News. <a href="https://www.cbsnews.com/news/south-korea-deepfake-porn-law-ban-sexually-explicit-video-images/" target="_blank" rel="noopener noreferrer">https://www.cbsnews.com/news/south-korea-deepfake-porn-law-ban-sexually-explicit-video-images/</a></cite>
+                </li>
+                <li id="ref-9" class="ref-list">
+                    <cite>Goodfellow, I., Pouget-Abadie, J., Mirza, M., Xu, B., Warde-Farley, D., Ozair, S., ... & Bengio, Y. (2014). Generative adversarial nets. Advances in neural information processing systems, 27. <a href="https://proceedings.neurips.cc/paper_files/paper/2014/file/5ca3e9b122f61f8f06494c97b1afccf3-Paper.pdf" target="_blank" rel="noopener noreferrer">https://proceedings.neurips.cc/paper_files/ paper/2014/file/5ca3e9b122f61f8f06494c97b1afccf3-Paper.pdf</a></cite>
+                </li>
+                <li id="ref-10" class="ref-list">
+                    <cite>Gosse, C., & Burkell, J. (2020). Politics and porn: how news media characterizes problems presented by deepfakes. Critical Studies in Media Communication, 37(5), 497-511. <a href="https://doi.org/10.1080/15295036.2020.1832697" target="_blank" rel="noopener noreferrer">https://doi.org/10.1080/15295036.2020.1832697</a></cite>
+                </li>
+                <li id="ref-11" class="ref-list">
+                    <cite>Kenny Kang (2024, August 24). South Korea scrambles for deepfake porn regulation amid Telegram scandal. Koreaboo. <a href="https://www.koreaboo.com/news/south-korea-scrambles-deepfake-porn-regulation-telegram-scandal/" target="_blank" rel="noopener noreferrer">https://www.koreaboo.com/news/south-korea-scrambles-deepfake-porn-regulation-telegram-scandal/</a></cite>
+                </li>
+                <li id="ref-12" class="ref-list">
+                    <cite>Meena, Y., Sankhla, M. S., Sonone, S. S., Parashar, A., Parihar, K., & Saini, K. (2021, December). Cyber Exploitation through Cybercrimes & Challenges. 2021 3rd International Conference on Advances in Computing, Communication Control and Networking (ICAC3N)(pp. 1467-1472). IEEE. <a href="https://doi.org/10.1109/icac3n53548.2021.9725493" target="_blank" rel="noopener noreferrer">https://doi.org/10.1109/icac3n53548.2021.9725493</a></cite>
+                </li>
+                <li id="ref-13" class="ref-list">
+                    <cite>Outlook Web Desk (2024, September 30). South Korea To Criminalise Watching Or Possessing Sexually Explicit Deepfakes Under New Law. Outlook. <a href="https://www.outlookindia.com/international/south-korea-to-criminalise-watching-or-possessing-sexually-explicit-deepfakes-under-new-law " target="_blank" rel="noopener noreferrer">https://www.outlookindia.com/international/south-korea-to-criminalise-watching-or-possessing-sexually-explicit-deepfakes-under-new-law</a></cite>
+                </li>
+                <li id="ref-14" class="ref-list">
+                    <cite>Pawelec, M. (2022). Deepfakes and democracy (theory): How synthetic audio-visual media for disinformation and hate speech threaten core democratic functions.Digital society, 1(2), 19. <a href="https://doi.org/10.1007/s44206-022-00010-6" target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/s44206-022-00010-6</a></cite>
+                </li>
+                <li id="ref-15" class="ref-list">
+                    <cite>Terrence Matsuo (2024, October 3). Deepfakes and Korean Society: Navigating Risks and Dilemmas. Keia. <a href="https://keia.org/the-peninsula/deepfakes-and-korean-society-navigating-risks-and-dilemmas/" target="_blank" rel="noopener noreferrer">https://keia.org/the-peninsula/deepfakes-and-korean-society-navigating-risks-and-dilemmas/</a></cite>
+                </li>
+                <li id="ref-16" class="ref-list">
+                    <cite>[Rotten Mango]. (2024, September 5). Middle schoolers deepfake videos of mom, sister, classmates In "Humiliation Room"- new Nth room [Youtube]. Youtube. <a href="https://www.youtube.com/watch?v=1HuOrrznBvs&t=1s" target="_blank" rel="noopener noreferrer">https://www.youtube.com/watch?v=1HuOrrznBvs&t=1s</a></cite>
+                </li>
+            </ol>
+        </section>
+
+        <footer>
+            <p>&copy; 2024 MMCC2041 - Interactive Web Design - Major Project - 47495278</p>
+            <p>For references, please see our <a href="#references">References Section</a>.</p>
+            <p>All the images on this site were generated by me</p>
+            <p class="disclaimer">This site is for informational purposes only.</p>
+        </footer>
+    </body>
+</html>
